@@ -1,0 +1,161 @@
+/* =========================================================
+   Layout: Desktop Editorial Split (>= 900px) & Mobile Feed (< 900px)
+   4px Grid Rhythm
+   ========================================================= */
+
+.scroll-progress-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 9000;
+    background: transparent;
+    pointer-events: none;
+}
+
+.scroll-progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: var(--accent);
+    transition: width 0.08s linear;
+}
+
+/* 2-Second Editorial Intro Screen */
+#intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-canvas);
+    user-select: none;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+}
+
+#intro-screen.exit {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-content {
+    width: 100%;
+    max-width: 420px;
+    padding: 0 24px;
+    text-align: left;
+}
+
+.intro-rule {
+    width: 100%;
+    height: 1px;
+    background-color: var(--border-strong);
+    margin-bottom: 20px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: ruleDraw 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+.intro-title {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 7vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: editorialFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+}
+
+.intro-desc {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    opacity: 0;
+    transform: translateY(10px);
+    animation: editorialFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards;
+}
+
+@keyframes ruleDraw {
+    to { transform: scaleX(1); }
+}
+
+@keyframes editorialFadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Desktop 2-Column Split Container (>= 900px) */
+.container {
+    position: relative;
+    z-index: 3;
+    width: calc(100% - 64px);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 44px 0 116px;
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+}
+
+.profile-sidebar {
+    position: sticky;
+    top: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.content-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.footer {
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-hairline);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+@media (max-width: 1024px) and (min-width: 900px) {
+    .container {
+        width: calc(100% - 48px);
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 28px;
+    }
+}
+
+/* Tablet & Mobile Single-Column Feed (< 900px) */
+@media (max-width: 899px) {
+    .container {
+        width: calc(100% - 32px);
+        max-width: 640px;
+        padding: 24px 0 104px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .profile-sidebar {
+        position: static;
+        gap: 10px;
+    }
+
+    .footer {
+        margin-top: 32px;
+        justify-content: center;
+        text-align: center;
+    }
+}

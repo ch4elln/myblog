@@ -1,10 +1,5 @@
 {
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ]
+  "projects": {
+    "default": "blog-89a7b"
   }
 }

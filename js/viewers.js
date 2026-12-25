@@ -1,4 +1,4 @@
-import { COUNTER_CONFIG } from "./config.js";
+const FIREBASE_DB_URL = "https://blog-89a7b-default-rtdb.firebaseio.com";
 
 function renderCount(count) {
     const val = Math.max(1, Number(count) || 1);
@@ -20,40 +20,31 @@ function getDeviceFingerprint() {
     for (let i = 0; i < parts.length; i++) {
         hash = ((hash << 5) - hash + parts.charCodeAt(i)) | 0;
     }
-    return Math.abs(hash).toString(36);
+    return `dev_${Math.abs(hash).toString(36)}`;
 }
 
-// Unique device viewers: counts 1 per device/browser, subsequent refreshes only read the total
 export async function initTotalViewers() {
     const deviceId = getDeviceFingerprint();
-    const countedKey = `inside_al_counted_${deviceId}`;
     const cacheKey = "inside_al_cached_viewers";
-
-    const alreadyCounted = localStorage.getItem(countedKey) === "1";
     const cached = parseInt(localStorage.getItem(cacheKey) || "1", 10);
 
     renderCount(cached);
 
-    const { namespace, key } = COUNTER_CONFIG;
-    const baseUrl = `https://api.counterapi.dev/v1/${namespace}/${key}`;
-    const url = alreadyCounted ? `${baseUrl}/` : `${baseUrl}/up`;
-
     try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error();
-        const { count } = await res.json();
+        await fetch(`${FIREBASE_DB_URL}/viewers/${deviceId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(true)
+        }).catch(() => {});
 
-        if (typeof count === "number") {
-            if (!alreadyCounted) localStorage.setItem(countedKey, "1");
-            localStorage.setItem(cacheKey, String(count));
-            renderCount(count);
-        }
+        const res = await fetch(`${FIREBASE_DB_URL}/viewers.json?shallow=true`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+
+        const total = data ? Object.keys(data).length : 1;
+        localStorage.setItem(cacheKey, String(total));
+        renderCount(total);
     } catch {
-        if (!alreadyCounted) {
-            localStorage.setItem(countedKey, "1");
-            const fallback = Math.max(1, cached);
-            localStorage.setItem(cacheKey, String(fallback));
-            renderCount(fallback);
-        }
+        renderCount(cached);
     }
 }
